@@ -5,33 +5,29 @@ Pygame implementācija spēlei "Scrabble" latviešu valodā
 
 Projekta aptuvenais plāns failu ziņā 
 
-lv_scrabble/
-├── shared/
-│   ├── __init__.py
-│   ├── protocol.py         # message type names and JSON helpers
-│   ├── rules.py           # word validation, scoring, tile placement checks
-│   └── constants.py       # board size, letter values, bonus squares, colors
-│
-├── server/
-│   ├── __init__.py
-│   ├── main.py            # starts the websocket server, routes messages to handlers
-│   ├── db.py              # sqlite connection, schema creation, low-level queries
-│   ├── auth.py            # signup, login, password hashing, session tokens
-│   ├── lobby.py           # list games, create game, join game
-│   └── game.py            # apply a move: validate with rules, update db, build state messages
-│
-├── client/
-│   ├── __init__.py
-│   ├── main.py            # the unifying file: pygame init, main loop, switches screens
-│   ├── config.json        # server address
-│   ├── network.py         # websocket connection, background thread, inbox queue
-│   ├── screens/
-│   │   ├── login.py       # login/signup screen
-│   │   ├── lobby.py       # game list, create game
-│   │   └── game.py        # board view, rack, submit move
-│   └── sprites/
-│       ├── board.py       # Board and BoardTile classes 
-|       ├── rack.py        # Rack for storing tiles (maybe not needed separately)
-│       └── tile.py        # draggable letter tiles
-│
-└── requirements.txt       # pygame, websockets
+- **lv_scrabble/**
+  - **shared/** (kopīgais kods)
+    - `__init__.py`
+    - `rules.py`: vārdu pārbaude, punktu piešķiršana, lauciņu pārbaude, lai var serveris pārbaudīt, klients uzreiz redzēt, vai serveris pieņems
+    - `constants.py`: laukuma izmērs, burtu vērtības, krāsas, ziņu tipi
+  - **server/**
+    - `__init__.py`
+    - `main.py`: uzsāk websockets, pārvirza uz atbildīgo funkciju
+    - `db.py`: sqlite savienojuma izveide/iegūšana/izbeigšana, datubāzes izveidošana
+    - `auth.py`: pieslēgšanās, reģistrācija
+    - `lobby.py`: spēļu saraksts, spēles izveidošana, pievienošanās spēlei
+    - `game.py`: gājiena veikšana, pārbaude, spēles stāvokļa apstrāde/glabāšana
+  - **client/**
+    - `__init__.py`
+    - `main.py`: pygame init fails, atbildīgs par pārslēgšanos starp skatiem
+    - `config.json`: servera adreses norādīšanai, u. c. konfigurācijas lietām, ja vajadzēs
+    - `network.py`: websocket savienojuma izveidošana, sūtīšana/saņemšana
+    - **screens/**
+      - `login.py`: pieslēgšanās/reģistrācijas skati
+      - `lobby.py`: spēļu saraksta, spēles izveidošanas skati
+      - `game.py`: spēles skati
+    - **sprites/**
+      - `board.py`: laukuma vizuālie elementi
+      - `rack.py`: kauliņu turētāja vizuālais
+      - `tile.py`: burtu kauliņa vizuālais
+  - `requirements.txt`: pygame, websockets, bcrypt
