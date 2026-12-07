@@ -24,7 +24,7 @@ async def route(message, session, websocket):
         return auth.signup(message["username"], message["password"])
     if msg_type == "login":
         login_result = auth.login(message["username"], message["password"])
-        if login_result["ok"]:
+        if login_result["type"] == "login_ok":
             session["user_id"] = login_result["user_id"]
         return login_result
     else:
@@ -34,7 +34,7 @@ async def route(message, session, websocket):
 # Main function to start the WebSocket server
 async def main():
     try:
-        server = await websockets.serve(handle_client, "0.0.0.0", 12345)
+        server = await websockets.serve(handle_client, "0.0.0.0", 17777)
         await server.wait_closed()
     finally:
         #close database connection when server stops

@@ -1,0 +1,32 @@
+{
+    "label": {
+        "colours": {
+            "normal_text": "#000000"
+        },
+        "font": {
+            "name": "noto_sans",
+            "size": "16",
+            "bold": "0"
+        }
+    },
+    "title_label": {
+        "colours": {
+            "normal_text": "#000000"
+        },
+        "font": {
+            "name": "noto_sans",
+            "size": "28",
+            "bold": "1"
+        }
+    },
+    "link_button": {
+        "colours": {
+            "normal_text": "#0000EE",
+            "hovered_text": "#551A8B",
+            "normal_bg": "#00000000",
+            "hovered_bg": "#00000000",
+            "active_bg": "#00000000"
+        },
+        "font": { "name": "noto_sans", "size": "16", "bold": "0" }
+    }
+}
