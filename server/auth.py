@@ -14,7 +14,7 @@ def signup(username, password):
         conn.commit()
     except sqlite3.IntegrityError:
         conn.rollback()
-        return {"type": MESSAGE_TYPE.ERROR, "message": "Username taken"}
+        return {"type": MESSAGE_TYPE.ERROR, "message": "Lietotājvārds aizņemts"}
     return {"type": MESSAGE_TYPE.SIGNUP_OK, "user_id": cur.lastrowid}
 
 def login(username, password):
@@ -24,4 +24,4 @@ def login(username, password):
     row = cur.execute(sql, (username,)).fetchone()
     if row and bcrypt.checkpw(password.encode(), row["password"].encode()):
         return {"type": MESSAGE_TYPE.LOGIN_OK, "user_id": row["id"]}
-    return {"type": MESSAGE_TYPE.ERROR, "message": "Password incorrect or username incorrect"}
+    return {"type": MESSAGE_TYPE.ERROR, "message": "Lietotājvārds vai parole nav pareiza"}

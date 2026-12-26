@@ -52,7 +52,7 @@ def create_game(creator_id, opponent_username):
         (opponent_username,),
     ).fetchone()
     if row is None:
-        return {"type": MESSAGE_TYPE.ERROR, "message": "No such user"}
+        return {"type": MESSAGE_TYPE.ERROR, "message": "Lietotājs neeksistē"}
     opponent_id = row["id"]
     try:
         cur = conn.execute(
@@ -70,5 +70,5 @@ def create_game(creator_id, opponent_username):
         conn.commit()
     except sqlite3.IntegrityError:
         conn.rollback()
-        return {"type": MESSAGE_TYPE.ERROR, "message": "Could not create game"}
+        return {"type": MESSAGE_TYPE.ERROR, "message": "Nevar izveidot spēli"}
     return {"type": MESSAGE_TYPE.GAME_CREATED, "game_id": game_id, "opponent_id": opponent_id}
