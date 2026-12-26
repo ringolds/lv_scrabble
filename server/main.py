@@ -3,7 +3,7 @@ import json
 import websockets
 from shared.constants import MESSAGE_TYPE 
 
-from server import auth, db
+from server import auth, db, lobby
 
 async def handle_client(websocket):
     # New connection is not authenticated yet so user_id is None 
@@ -17,21 +17,33 @@ async def handle_client(websocket):
     except websockets.exceptions.ConnectionClosed:
         pass
     finally:
-        pass
+        lobby.unregister(websocket)
 
 async def route(message, session, websocket):
     msg_type = message.get("type")
     if msg_type == MESSAGE_TYPE.SIGNUP:
-        return auth.signup(message["username"], message["password"])
-    if msg_type == MESSAGE_TYPE.LOGIN:
-        login_result = auth.login(message["username"], message["password"])
-        if login_result["type"] == MESSAGE_TYPE.LOGIN_OK:
-            session["user_id"] = login_result["user_id"]
-        return login_result
-    if msg_type == MESSAGE_TYPE.AVAILABLE_GAMES:
-        pass
+        reply = auth.signup(message["username"], message["password"])
+        if reply["type"] == MESSAGE_TYPE.SIGNUP_OK:
+            session["user_id"] = reply["user_id"]
+            lobby.register(reply["user_id"], websocket)
+        return reply
+    elif msg_type == MESSAGE_TYPE.LOGIN:
+        reply = auth.login(message["username"], message["password"])
+        if reply["type"] == MESSAGE_TYPE.LOGIN_OK:
+            session["user_id"] = reply["user_id"]
+            lobby.register(reply["user_id"], websocket)
+        return reply
+    elif session.get("user_id") is None:
+        return {"type": MESSAGE_TYPE.ERROR, "message": "Log in first"}
+    elif msg_type == MESSAGE_TYPE.AVAILABLE_GAMES:
+        return lobby.available_games(session["user_id"])
+    elif msg_type == MESSAGE_TYPE.CREATE_GAME:
+        reply = lobby.create_game(session["user_id"], message["opponent"])
+        if reply["type"] == MESSAGE_TYPE.GAME_CREATED:
+            await lobby.notify(reply["opponent_id"], {"type": MESSAGE_TYPE.GAME_LIST_CHANGED})
+        return reply
     else:
-        return None
+        return {"type": MESSAGE_TYPE.ERROR, "message": "Unknown request"}
 
 
 # Main function to start the WebSocket server
