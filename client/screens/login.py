@@ -21,7 +21,6 @@ class LoginScreen:
         self.signup_link = None
 
     def show(self, state = "login"):
-
         self.hide()
         if state == "login":
             self.title = pg_gui.elements.UILabel(relative_rect=pg.Rect(SCREEN_WIDTH*0.4, SCREEN_HEIGHT*0.25, SCREEN_WIDTH*0.2, SCREEN_HEIGHT*0.04), text="Pieslēgties", manager=self.manager, object_id="title_label")
@@ -73,9 +72,9 @@ class LoginScreen:
     def handle_message(self, msg):
         self.error_label.set_text("")
         if msg["type"] == MESSAGE_TYPE.SIGNUP_OK: 
-            print("signed up!")
+            self.switcher.switch_screen("lobby")
         elif msg["type"] == MESSAGE_TYPE.LOGIN_OK:
-            print("logged in")
+            self.switcher.switch_screen("lobby")
         elif msg["type"] == MESSAGE_TYPE.ERROR:
             self.error_label.set_text(msg["message"])
 

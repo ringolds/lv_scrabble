@@ -5,6 +5,7 @@ import json
 from shared.constants import SCREEN_HEIGHT, SCREEN_WIDTH
 from client.sprites.board import Board
 from client.screens.login import LoginScreen
+from client.screens.lobby import LobbyScreen
 from client.network import Network
 
 CONFIG_PATH = os.path.join(os.path.dirname(__file__), "config.json")
@@ -13,7 +14,8 @@ THEME_PATH = os.path.join(os.path.dirname(__file__), "theme.json")
 class Switcher:
     def __init__(self, network, manager):
         self.screens = {
-            "login": LoginScreen(network, manager, self)
+            "login": LoginScreen(network, manager, self),
+            "lobby": LobbyScreen(network, manager, self)
         }
         self.active = self.screens["login"]
         self.active.show()

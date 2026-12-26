@@ -11,12 +11,14 @@ COLORS = {
     "light red": (255, 102, 102),
     "light green": (144, 238, 144),
     "light yellow": (255, 255, 144),
+    "cyan": (15, 217, 166)
 }
 
 SCREEN_WIDTH = 1980
 SCREEN_HEIGHT = 1080
 BOARD_WIDTH = 760
 BOARD_TILE_WIDTH = 50
+GAMES_PER_PAGE = 5
 
 class MESSAGE_TYPE(str, Enum):
     SIGNUP = "signup"
@@ -24,7 +26,7 @@ class MESSAGE_TYPE(str, Enum):
     LOGIN_OK = "login_ok"
     SIGNUP_OK = "signup_ok"
     ERROR = "error"
-    AVAILABLE_GAMES = "available:games"
+    AVAILABLE_GAMES = "available_games"
     GAME_LIST_OK = "game_list_ok"
     GAME_LIST_EMPTY = "game_list_empty"
     LIST_GAMES = "list_games"
@@ -32,6 +34,7 @@ class MESSAGE_TYPE(str, Enum):
     OPEN_GAME = "open_game"
     GAME_CREATED = "game_created"
     GAME_LIST_CHANGED = "game_list_changed"
+    START_GAME = "start_game"
 
 # bonusu režģis: None = parasts, "DL" = dubults burts, "TL" = trīskārš burts,
 # "DW" = dubults vārds, "TW" = trīskārš vārds, "START" = sākuma lauciņš

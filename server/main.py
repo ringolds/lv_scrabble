@@ -38,6 +38,7 @@ async def route(message, session, websocket):
     elif msg_type == MESSAGE_TYPE.AVAILABLE_GAMES:
         return lobby.available_games(session["user_id"])
     elif msg_type == MESSAGE_TYPE.CREATE_GAME:
+        print("game creation tried")
         reply = lobby.create_game(session["user_id"], message["opponent"])
         if reply["type"] == MESSAGE_TYPE.GAME_CREATED:
             await lobby.notify(reply["opponent_id"], {"type": MESSAGE_TYPE.GAME_LIST_CHANGED})
