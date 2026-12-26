@@ -1,6 +1,7 @@
 import asyncio
 import json
 import websockets
+from shared.constants import MESSAGE_TYPE 
 
 from server import auth, db
 
@@ -20,13 +21,15 @@ async def handle_client(websocket):
 
 async def route(message, session, websocket):
     msg_type = message.get("type")
-    if msg_type == "signup":
+    if msg_type == MESSAGE_TYPE.SIGNUP:
         return auth.signup(message["username"], message["password"])
-    if msg_type == "login":
+    if msg_type == MESSAGE_TYPE.LOGIN:
         login_result = auth.login(message["username"], message["password"])
-        if login_result["type"] == "login_ok":
+        if login_result["type"] == MESSAGE_TYPE.LOGIN_OK:
             session["user_id"] = login_result["user_id"]
         return login_result
+    if msg_type == MESSAGE_TYPE.AVAILABLE_GAMES:
+        pass
     else:
         return None
 

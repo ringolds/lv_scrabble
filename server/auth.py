@@ -2,6 +2,7 @@ import sqlite3
 import bcrypt
 
 from server import db
+from shared.constants import MESSAGE_TYPE
 
 def signup(username, password):
     conn = db.get_connection()
@@ -13,8 +14,8 @@ def signup(username, password):
         conn.commit()
     except sqlite3.IntegrityError:
         conn.rollback()
-        return {"type": "error", "message": "Username taken"}
-    return {"type": "signup_ok", "user_id": cur.lastrowid}
+        return {"type": MESSAGE_TYPE.ERROR, "message": "Username taken"}
+    return {"type": MESSAGE_TYPE.SIGNUP_OK, "user_id": cur.lastrowid}
 
 def login(username, password):
     conn = db.get_connection()
@@ -22,5 +23,5 @@ def login(username, password):
     cur = conn.cursor()
     row = cur.execute(sql, (username,)).fetchone()
     if row and bcrypt.checkpw(password.encode(), row["password"].encode()):
-        return {"type": "login_ok", "user_id": row["id"]}
-    return {"type": "error", "message": "Password incorrect or username incorrect"}
+        return {"type": MESSAGE_TYPE.LOGIN_OK, "user_id": row["id"]}
+    return {"type": MESSAGE_TYPE.ERROR, "message": "Password incorrect or username incorrect"}

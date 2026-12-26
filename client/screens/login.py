@@ -1,6 +1,6 @@
 import pygame as pg
 import pygame_gui as pg_gui
-from shared.constants import MESSAGE_TYPES, SCREEN_HEIGHT, SCREEN_WIDTH, COLORS
+from shared.constants import MESSAGE_TYPE, SCREEN_HEIGHT, SCREEN_WIDTH, COLORS
 
 class LoginScreen:
     def __init__(self, network, manager, switcher):
@@ -58,11 +58,11 @@ class LoginScreen:
 
     def handle_event(self, event):
         if event.type == pg_gui.UI_BUTTON_PRESSED and event.ui_element == self.login_button:
-            self.network.send(MESSAGE_TYPES["login"],
+            self.network.send(MESSAGE_TYPE.LOGIN,
                               username=self.username.get_text(),
                               password=self.password.get_text())
         elif event.type == pg_gui.UI_BUTTON_PRESSED and event.ui_element == self.signup_button:
-            self.network.send(MESSAGE_TYPES["signup"],
+            self.network.send(MESSAGE_TYPE.SIGNUP,
                               username=self.username.get_text(),
                               password=self.password.get_text())
         elif event.type == pg_gui.UI_BUTTON_PRESSED and event.ui_element == self.signup_link:
@@ -72,11 +72,11 @@ class LoginScreen:
 
     def handle_message(self, msg):
         self.error_label.set_text("")
-        if msg["type"] == MESSAGE_TYPES["signup_ok"]: 
+        if msg["type"] == MESSAGE_TYPE.SIGNUP_OK: 
             print("signed up!")
-        elif msg["type"] == MESSAGE_TYPES["login_ok"]:
+        elif msg["type"] == MESSAGE_TYPE.LOGIN_OK:
             print("logged in")
-        elif msg["type"] == MESSAGE_TYPES["error"]:
+        elif msg["type"] == MESSAGE_TYPE.ERROR:
             self.error_label.set_text(msg["message"])
 
     def draw(self, surface):
