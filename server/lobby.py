@@ -1,5 +1,6 @@
 from server import db
 from shared.constants import MESSAGE_TYPE, empty_letter_grid, new_bag
+from server.game import draw_tiles
 import sqlite3
 import json
 import websockets
@@ -68,6 +69,8 @@ def create_game(creator_id, opponent_username):
             "INSERT INTO game_players (game_id, user_id) VALUES (?, ?), (?, ?)",
             (game_id, creator_id, game_id, opponent_id),
         )
+        draw_tiles(game_id, creator_id)
+        draw_tiles(game_id, opponent_id)
         conn.commit()
     except sqlite3.IntegrityError:
         conn.rollback()
