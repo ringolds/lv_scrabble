@@ -24,7 +24,7 @@ async def notify(user_id, msg):
 
 def available_games(user_id):
     conn = db.get_connection()
-    sql = """SELECT g.id AS game_id, g.status AS status, g.turn_user_id AS turn_user_id, u.username AS opponent FROM games AS g 
+    sql = """SELECT g.id AS game_id, g.status AS status, g.player1_id AS creator_id, g.turn_user_id AS turn_user_id, u.username AS opponent FROM games AS g 
     JOIN users u ON u.id = CASE WHEN g.player1_id = ? THEN g.player2_id ELSE g.player1_id END 
     WHERE (g.player1_id = ? OR g.player2_id = ?) AND g.status IN ('active', 'proposed')"""
     cur = conn.cursor()
@@ -35,6 +35,7 @@ def available_games(user_id):
             "game_id": r["game_id"],
             "opponent": r["opponent"],
             "status": r["status"],
+            "is_creator": r["creator_id"] == user_id,
             "your_turn": r["turn_user_id"] == user_id,
         }
         for r in rows

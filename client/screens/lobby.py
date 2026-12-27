@@ -7,9 +7,9 @@ from client.sprites.create_game_popup import CreateGamePopup
 class LobbyScreen:
     BLOCK_W = SCREEN_WIDTH // 2
     ITEM_H = SCREEN_HEIGHT // 10
-    GAP = ITEM_H // 4
+    GAP = ITEM_H // 5
     NAV_BTN_W = (BLOCK_W - 2 * GAP) // 3 
-    NAV_H = ITEM_H
+    NAV_H = ITEM_H//3
     BLOCK_H = (GAMES_PER_PAGE * (ITEM_H + GAP)  + 2*GAP + NAV_H + ITEM_H)                    
 
     LIST_X = (SCREEN_WIDTH - BLOCK_W) // 2
@@ -37,21 +37,21 @@ class LobbyScreen:
     def show(self):
         self.hide()
         self.empty_label = pg_gui.elements.UILabel(
-            relative_rect=pg.Rect(self.LIST_X, self.LIST_TOP, self.BLOCK_W, self.ITEM_H),
+            relative_rect=pg.Rect(self.LIST_X, self.LIST_TOP, self.BLOCK_W, self.NAV_H),
             text="Nav nevienas aktīvas spēles šobrīd", manager=self.manager)
         self.prev_button = pg_gui.elements.UIButton(
-            relative_rect=pg.Rect(self.LIST_X, self.NAV_Y, self.NAV_BTN_W, self.ITEM_H),
+            relative_rect=pg.Rect(self.LIST_X, self.NAV_Y, self.NAV_BTN_W, self.NAV_H),
             text="<", manager=self.manager, object_id="nav_button")
         self.page_label = pg_gui.elements.UILabel(
             relative_rect=pg.Rect(self.LIST_X + self.NAV_BTN_W + self.GAP, self.NAV_Y,
-                                  self.NAV_BTN_W, self.ITEM_H),
+                                  self.NAV_BTN_W, self.NAV_H),
             text="", manager=self.manager)
         self.next_button = pg_gui.elements.UIButton(
             relative_rect=pg.Rect(self.LIST_X + 2 * (self.NAV_BTN_W + self.GAP), self.NAV_Y,
-                                  self.NAV_BTN_W, self.ITEM_H),
+                                  self.NAV_BTN_W, self.NAV_H),
             text=">", manager=self.manager, object_id="nav_button")
         self.create_button = pg_gui.elements.UIButton(
-            relative_rect=pg.Rect(self.LIST_X, self.CREATE_Y, self.BLOCK_W, self.ITEM_H),
+            relative_rect=pg.Rect(self.LIST_X, self.CREATE_Y, self.BLOCK_W, self.NAV_H),
             text="izveidot spēli", manager=self.manager, object_id="create_button")
         self._refresh()
         self.close_popup()
@@ -91,7 +91,7 @@ class LobbyScreen:
         for i, g in enumerate(self.games[start:start + GAMES_PER_PAGE]):
             y = self.LIST_TOP + i * (self.ITEM_H + self.GAP)
             item = GameListItem(
-                g["game_id"], g["opponent"], g["your_turn"], g["status"], self.LIST_X, y, self.manager, self.game_items,
+                g["game_id"], g["opponent"], g["your_turn"], g["is_creator"], g["status"], self.LIST_X, y, self.manager, self.game_items,
             )
             self.items.append(item)
         

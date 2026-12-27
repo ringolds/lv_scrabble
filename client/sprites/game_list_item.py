@@ -3,11 +3,13 @@ import pygame_gui as pg_gui
 from shared.constants import COLORS, SCREEN_HEIGHT, SCREEN_WIDTH, BONUS_GRID
 
 class GameListItem(pg.sprite.Sprite):
-    def __init__(self, game_id, opponent, my_turn, status, x, y, manager, *groups):
+    def __init__(self, game_id, opponent, my_turn, is_creator, status, x, y, manager, *groups):
         pg.sprite.Sprite.__init__(self, *groups)
         self.game_id = game_id
         self.opponent = opponent
-        self.myturn = my_turn
+        self.my_turn = my_turn
+        self.is_creator = is_creator
+        self.status = status
         self.x = x
         self.y = y
         self.manager = manager
@@ -26,15 +28,14 @@ class GameListItem(pg.sprite.Sprite):
         self.button_offset = pg.Rect(inner.right - button_w, inner.top, button_w, inner.height)
     
         self.text = f"Pretinieks: {opponent}, gājiens: "
-        if my_turn:
-            if status == "active":
-                self.text = self.text + "tavs"
-            else:
-                self.text = f"Pretinieks: {opponent} izaicina!"
+        if self.my_turn:
+            self.text = self.text + "tavs"
             button_text = "spēlēt"
         else:
             self.text = self.text + "pretinieka"
             button_text = "skatīties"
+        if self.status == "proposed" and not self.is_creator:
+            self.text = f"Pretinieks: {opponent} izaicina!"
 
         self.text_box = pg_gui.elements.UITextBox(
             html_text=self.text, relative_rect=self.text_offset.move(self.x, self.y),

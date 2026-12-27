@@ -98,6 +98,7 @@ LETTERS = {
     "V": {"count": 3, "points": 6},
     "Z": {"count": 2, "points": 8},
     "Ž": {"count": 2, "points": 10},
+    "?": {"count": 2, "points": 0}
 }
 
 def new_bag():
