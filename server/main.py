@@ -3,7 +3,7 @@ import json
 import websockets
 from shared.constants import MESSAGE_TYPE 
 
-from server import auth, db, lobby
+from server import auth, db, lobby, game
 
 async def handle_client(websocket):
     # New connection is not authenticated yet so user_id is None 
@@ -34,7 +34,7 @@ async def route(message, session, websocket):
             lobby.register(reply["user_id"], websocket)
         return reply
     elif session.get("user_id") is None:
-        return {"type": MESSAGE_TYPE.ERROR, "message": "Log in first"}
+        return {"type": MESSAGE_TYPE.ERROR, "message": "Pieslēdzieties pirms veicat darbību"}
     elif msg_type == MESSAGE_TYPE.AVAILABLE_GAMES:
         return lobby.available_games(session["user_id"])
     elif msg_type == MESSAGE_TYPE.CREATE_GAME:
@@ -43,8 +43,18 @@ async def route(message, session, websocket):
         if reply["type"] == MESSAGE_TYPE.GAME_CREATED:
             await lobby.notify(reply["opponent_id"], {"type": MESSAGE_TYPE.GAME_LIST_CHANGED})
         return reply
+    elif msg_type == MESSAGE_TYPE.MAKE_MOVE:
+        reply = game.handle_move(message["placed_tiles"], message["game_id"], session["user_id"])
+        if reply["type"] == MESSAGE_TYPE.GAME_STATE:
+            await lobby.notify(reply["opp_id"], game.get_state(reply["game_id"], reply["opp_id"]))
+            await lobby.notify(reply["opp_id"], {"type": MESSAGE_TYPE.GAME_LIST_CHANGED})
+            return reply
+        else:
+            return {"type": MESSAGE_TYPE.ERROR, "message": "Nederīgs gājiens"}
+    elif msg_type == MESSAGE_TYPE.GET_GAME_STATE:
+        return game.get_state(message["game_id"], session["user_id"])
     else:
-        return {"type": MESSAGE_TYPE.ERROR, "message": "Unknown request"}
+        return {"type": MESSAGE_TYPE.ERROR, "message": "Nezināms pieprasījums"}
 
 
 # Main function to start the WebSocket server

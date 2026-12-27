@@ -56,6 +56,8 @@ def create_game(creator_id, opponent_username):
     if row is None:
         return {"type": MESSAGE_TYPE.ERROR, "message": "Lietotājs neeksistē"}
     opponent_id = row["id"]
+    if opponent_id == creator_id:
+        return {"type": MESSAGE_TYPE.ERROR, "message": "Nedrīkst izveidot spēli are sevi"}
     try:
         cur = conn.execute(
             """
