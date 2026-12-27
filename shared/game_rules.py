@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from shared.constants import MESSAGE_TYPE
+from shared.constants import MESSAGE_TYPE, LETTERS, BONUS_GRID
 
 with open("shared/lv.txt", encoding="utf-8") as f:
     WORDS = {line.strip().upper() for line in f if line.strip()}
@@ -182,9 +182,46 @@ def word_checker(placed_tiles, board, dictionary=WORDS):
     elif len(good_words)>0:
         return {"type": MESSAGE_TYPE.VALID_WORDS, "words": list(good_words)}
     else:
-        return {"type": MESSAGE_TYPE.ERROR, "message": "Nezināma kļūda"}
+        return {"type": MESSAGE_TYPE.ERROR, "message": "Jāizveido vismaz viens vārds ar vismaz 2 burtiem"}
         
         
+def score_move(words, board, scoring_dict = LETTERS, bonus_board = BONUS_GRID):
+    """
+    Funkcija gājiena punktu skaita aprēķināšanai
+
+    input:
+    words - saraksts ar Word objektiem - vārdiem, kuri ir pārbaudīti, ka ir korekti
+    board - laukums PIRMS tam ir pielikti jaunie lauciņi
+    scoring_dict - vārdnīca, kur glabājas katra burta vērtība
+    bonus_board - laukuma bonusa pozīciju karte
+
+    output:
+    score - skaitliska vērtība, kopējais punktu skaits, kurš gājienā iegūts
+    """
+    score = 0
+    for word in words:
+        dr, dc = (1, 0) if word.down else (0, 1)
+        multiplier = 1
+        word_score = 0
+        for i, ch in enumerate(word.word):
+            row, col = word.row + i * dr, word.col + i * dc
+            #Ja ir mazais burts, tad tas nācis no tukšā lauciņa un tas vārdnīcā saglabāts ar ? simbolu
+            letter = ch if ch.isupper() else "?"
+            points = scoring_dict[letter]["points"]
+            if board[row][col] is None:
+                bonus = bonus_board[row][col]
+                if bonus == "DL":
+                    points *= 2
+                elif bonus == "TL":
+                    points *= 3
+                elif bonus == "DW":
+                    multiplier *= 2
+                elif bonus == "TW":
+                    multiplier *= 3
+            word_score += points
+        score += multiplier * word_score
+    return score
+
 
 
         
