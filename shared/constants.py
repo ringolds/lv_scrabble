@@ -35,6 +35,8 @@ class MESSAGE_TYPE(str, Enum):
     GAME_CREATED = "game_created"
     GAME_LIST_CHANGED = "game_list_changed"
     START_GAME = "start_game"
+    INVALID_WORDS = "invalid_words"
+    VALID_WORDS = "valid_words"
 
 # bonusu režģis: None = parasts, "DL" = dubults burts, "TL" = trīskārš burts,
 # "DW" = dubults vārds, "TW" = trīskārš vārds, "START" = sākuma lauciņš
