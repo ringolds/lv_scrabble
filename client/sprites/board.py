@@ -51,31 +51,23 @@ class BoardTile(pg.sprite.Sprite):
 
 
 class Board(pg.sprite.Sprite):
-    """
-    Class for the game board
-    """
-    def __init__(self, letters, *groups):
-        pg.sprite.Sprite.__init__(self, *groups)
-        self.grid = [[None for _ in range(15)] for _ in range(15)]
+    def __init__(self, letters, x, y):
+        pg.sprite.Sprite.__init__(self)
         self.image = pg.Surface((BOARD_WIDTH, BOARD_WIDTH))
-        self.rect = self.image.get_rect()
-        self.rect.topleft = ((SCREEN_WIDTH-BOARD_WIDTH)//2, (SCREEN_HEIGHT-BOARD_WIDTH)//2)
+        self.rect = self.image.get_rect(topleft=(x, y))
+        self.set_letters(letters)
+
+    def set_letters(self, letters):
         self.image.fill(COLORS["black"])
-        pg.draw.rect(self.image, COLORS["white"], self.image.get_rect().inflate(-BOARD_TILE_WIDTH//5, -BOARD_TILE_WIDTH//5))
-        for i in range(15):
-            for j in range(15):
-                #padod gan bonusu pozīcijas, gan vai tur ir, vai nav burta, lai zina, ko zīmē
-                tile = BoardTile(BONUS_GRID[i][j], letters[i][j])
-                tile.rect.topleft = (i * BOARD_TILE_WIDTH + BOARD_TILE_WIDTH//10,
-                             j * BOARD_TILE_WIDTH + BOARD_TILE_WIDTH//10)
+        pg.draw.rect(self.image, COLORS["white"],
+                     self.image.get_rect().inflate(-BOARD_TILE_WIDTH // 5, -BOARD_TILE_WIDTH // 5))
+        offset = BOARD_TILE_WIDTH // 10
+        for r in range(15):
+            for c in range(15):
+                tile = BoardTile(BONUS_GRID[r][c], letters[r][c])
+                tile.rect.topleft = (c * BOARD_TILE_WIDTH + offset,
+                                     r * BOARD_TILE_WIDTH + offset)
                 tile.draw(self.image)
-                self.grid[i][j] = tile
-
-        self.update()
-
-    def update(self, *args, **kwargs):
-        """We only update the score in update() when it has changed."""
-        pass
 
     def draw(self, surface):
         surface.blit(self.image, self.rect)

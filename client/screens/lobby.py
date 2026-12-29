@@ -39,25 +39,32 @@ class LobbyScreen:
         self.empty_label = pg_gui.elements.UILabel(
             relative_rect=pg.Rect(self.LIST_X, self.LIST_TOP, self.BLOCK_W, self.NAV_H),
             text="Nav nevienas aktīvas spēles šobrīd", manager=self.manager)
+        self.widgets.append(self.empty_label)
         self.prev_button = pg_gui.elements.UIButton(
             relative_rect=pg.Rect(self.LIST_X, self.NAV_Y, self.NAV_BTN_W, self.NAV_H),
             text="<", manager=self.manager, object_id="nav_button")
+        self.widgets.append(self.prev_button)
         self.page_label = pg_gui.elements.UILabel(
             relative_rect=pg.Rect(self.LIST_X + self.NAV_BTN_W + self.GAP, self.NAV_Y,
                                   self.NAV_BTN_W, self.NAV_H),
             text="", manager=self.manager)
+        self.widgets.append(self.page_label)
         self.next_button = pg_gui.elements.UIButton(
             relative_rect=pg.Rect(self.LIST_X + 2 * (self.NAV_BTN_W + self.GAP), self.NAV_Y,
                                   self.NAV_BTN_W, self.NAV_H),
             text=">", manager=self.manager, object_id="nav_button")
+        self.widgets.append(self.next_button)
         self.create_button = pg_gui.elements.UIButton(
             relative_rect=pg.Rect(self.LIST_X, self.CREATE_Y, self.BLOCK_W, self.NAV_H),
             text="izveidot spēli", manager=self.manager, object_id="create_button")
+        self.widgets.append(self.create_button)
         self._refresh()
         self.close_popup()
         self.network.send(MESSAGE_TYPE.AVAILABLE_GAMES)
             
     def hide(self):
+        self._clear_items()
+        self.close_popup()
         for w in self.widgets:
             w.kill()
         self.widgets.clear()
@@ -119,9 +126,10 @@ class LobbyScreen:
         elif event.ui_element == self.next_button:
             self._go_to_page(self.page + 1)
         else:
-            for item in self.widgets:
+            for item in self.items:
                 if event.ui_element == item.button:
-                    self.network.send(MESSAGE_TYPE.START_GAME, game_id = item.button.game_id)
+                    self.switcher.switch_screen("game", game_id=item.game_id)
+                    return
 
     def submit_create_game(self, opponent):
         self.network.send(MESSAGE_TYPE.CREATE_GAME, opponent=opponent)
