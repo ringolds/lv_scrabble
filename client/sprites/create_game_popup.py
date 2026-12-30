@@ -1,6 +1,6 @@
 import pygame as pg
 import pygame_gui as pg_gui
-from shared.constants import MESSAGE_TYPE, SCREEN_HEIGHT, SCREEN_WIDTH
+from client.layout import *
 
 class CreateGamePopup:
     def __init__(self, manager, on_submit, on_close):
@@ -9,16 +9,14 @@ class CreateGamePopup:
         self.on_close = on_close
 
         self.window = pg_gui.elements.UIWindow(
-            rect=pg.Rect(SCREEN_WIDTH // 3, SCREEN_HEIGHT // 3,
-                         SCREEN_WIDTH // 3, SCREEN_HEIGHT // 4),
-            manager=manager, window_display_title="Izveidot spēli")
+            rect=POPUP_RECT, manager=manager, window_display_title="Izveidot spēli")
 
         container = self.window.get_container()
         width, height = container.rect.width, container.rect.height
 
-        margin_x = width // 20
-        margin_y = height // 12
-        row_h = height // 5
+        margin_x = int(width * POPUP_MARGIN_X)
+        margin_y = int(height * POPUP_MARGIN_Y)
+        row_h = int(height * POPUP_ROW_H)
         gap = margin_y
 
         self.opponent_entry = pg_gui.elements.UITextEntryLine(
@@ -26,7 +24,7 @@ class CreateGamePopup:
             manager=manager, container=self.window)
 
         self.submit_button = pg_gui.elements.UIButton(
-            relative_rect=pg.Rect(margin_x, margin_y + row_h + gap, width * 3 // 10, row_h),
+            relative_rect=pg.Rect(margin_x, margin_y + row_h + gap, int(width * POPUP_BUTTON_W), row_h),
             text="Izveidot", manager=manager, container=self.window)
 
         self.error_label = pg_gui.elements.UILabel(

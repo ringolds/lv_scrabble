@@ -1,22 +1,11 @@
 import pygame as pg
 import pygame_gui as pg_gui
-from shared.constants import MESSAGE_TYPE, SCREEN_HEIGHT, SCREEN_WIDTH, COLORS, GAMES_PER_PAGE
+from shared.constants import MESSAGE_TYPE, COLORS, GAMES_PER_PAGE
+from client.layout import *
 from client.sprites.game_list_item import GameListItem
 from client.sprites.create_game_popup import CreateGamePopup
 
 class LobbyScreen:
-    BLOCK_W = SCREEN_WIDTH // 2
-    ITEM_H = SCREEN_HEIGHT // 10
-    GAP = ITEM_H // 5
-    NAV_BTN_W = (BLOCK_W - 2 * GAP) // 3 
-    NAV_H = ITEM_H//3
-    BLOCK_H = (GAMES_PER_PAGE * (ITEM_H + GAP)  + 2*GAP + NAV_H + ITEM_H)                    
-
-    LIST_X = (SCREEN_WIDTH - BLOCK_W) // 2
-    LIST_TOP = (SCREEN_HEIGHT - BLOCK_H) // 2
-    NAV_Y = LIST_TOP + GAMES_PER_PAGE * (ITEM_H + GAP) + GAP
-    CREATE_Y = NAV_Y + NAV_H + GAP
-
     def __init__(self, network, manager, switcher):
         self.network = network
         self.manager = manager
@@ -37,25 +26,27 @@ class LobbyScreen:
     def show(self):
         self.hide()
         self.empty_label = pg_gui.elements.UILabel(
-            relative_rect=pg.Rect(self.LIST_X, self.LIST_TOP, self.BLOCK_W, self.NAV_H),
+            relative_rect=pg.Rect(LIST_X, LIST_TOP, BLOCK_W, NAV_H),
             text="Nav nevienas aktīvas spēles šobrīd", manager=self.manager)
         self.widgets.append(self.empty_label)
+
         self.prev_button = pg_gui.elements.UIButton(
-            relative_rect=pg.Rect(self.LIST_X, self.NAV_Y, self.NAV_BTN_W, self.NAV_H),
+            relative_rect=pg.Rect(LIST_X, NAV_Y, NAV_BTN_W, NAV_H),
             text="<", manager=self.manager, object_id="nav_button")
         self.widgets.append(self.prev_button)
+
         self.page_label = pg_gui.elements.UILabel(
-            relative_rect=pg.Rect(self.LIST_X + self.NAV_BTN_W + self.GAP, self.NAV_Y,
-                                  self.NAV_BTN_W, self.NAV_H),
+            relative_rect=pg.Rect(LIST_X + NAV_BTN_W + LIST_GAP, NAV_Y, NAV_BTN_W, NAV_H),
             text="", manager=self.manager)
         self.widgets.append(self.page_label)
+
         self.next_button = pg_gui.elements.UIButton(
-            relative_rect=pg.Rect(self.LIST_X + 2 * (self.NAV_BTN_W + self.GAP), self.NAV_Y,
-                                  self.NAV_BTN_W, self.NAV_H),
+            relative_rect=pg.Rect(LIST_X + 2 * (NAV_BTN_W + LIST_GAP), NAV_Y, NAV_BTN_W, NAV_H),
             text=">", manager=self.manager, object_id="nav_button")
         self.widgets.append(self.next_button)
+
         self.create_button = pg_gui.elements.UIButton(
-            relative_rect=pg.Rect(self.LIST_X, self.CREATE_Y, self.BLOCK_W, self.NAV_H),
+            relative_rect=pg.Rect(LIST_X, CREATE_Y, BLOCK_W, NAV_H),
             text="izveidot spēli", manager=self.manager, object_id="create_button")
         self.widgets.append(self.create_button)
         self._refresh()
@@ -77,11 +68,11 @@ class LobbyScreen:
         self.games = games
         self.page = min(self.page, self.page_count-1)
 
-        if self.prev_button is not None:  #izsauc, tikai, ja ekrāns ir šobrīd redzams
+        if self.widgets:  #izsauc, tikai, ja ekrāns ir šobrīd redzams
             self._refresh()
 
     def _go_to_page(self, page):
-        self.page = max(0, min(page, self.page_count))
+        self.page = max(0, min(page, self.page_count-1))
         self._refresh()
 
     def _clear_items(self):
@@ -96,9 +87,10 @@ class LobbyScreen:
 
         start = self.page * GAMES_PER_PAGE
         for i, g in enumerate(self.games[start:start + GAMES_PER_PAGE]):
-            y = self.LIST_TOP + i * (self.ITEM_H + self.GAP)
+            y = LIST_TOP + i * (ITEM_H + LIST_GAP)
             item = GameListItem(
-                g["game_id"], g["opponent"], g["your_turn"], g["is_creator"], g["status"], self.LIST_X, y, self.manager, self.game_items,
+                g["game_id"], g["opponent"], g["your_turn"], g["is_creator"], g["status"],
+                LIST_X, y, self.manager, ITEM_W, ITEM_H, self.game_items,
             )
             self.items.append(item)
         

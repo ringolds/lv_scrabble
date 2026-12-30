@@ -1,6 +1,15 @@
 import pygame as pg
 import pygame_gui as pg_gui
 from shared.constants import MESSAGE_TYPE, SCREEN_HEIGHT, SCREEN_WIDTH, COLORS
+from client.layout import *
+
+# form rows, counted from the top
+ROW_TITLE, ROW_USERNAME, ROW_PASSWORD, ROW_ACTION, ROW_LINK, ROW_ERROR = range(6)
+
+
+def row_rect(row, height=FORM_H):
+    return pg.Rect(FORM_X, FORM_TOP + row * FORM_STEP, FORM_W, height)
+
 
 class LoginScreen:
     def __init__(self, network, manager, switcher):
@@ -23,31 +32,31 @@ class LoginScreen:
     def show(self, state = "login"):
         self.hide()
         if state == "login":
-            self.title = pg_gui.elements.UILabel(relative_rect=pg.Rect(SCREEN_WIDTH*0.4, SCREEN_HEIGHT*0.25, SCREEN_WIDTH*0.2, SCREEN_HEIGHT*0.04), text="Pieslēgties", manager=self.manager, object_id="title_label")
+            self.title = pg_gui.elements.UILabel(relative_rect=row_rect(ROW_TITLE), text="Pieslēgties", manager=self.manager, object_id="title_label")
             self.login_button = pg_gui.elements.UIButton(
-                relative_rect=pg.Rect(SCREEN_WIDTH*0.4, SCREEN_HEIGHT*0.4, SCREEN_WIDTH*0.2, SCREEN_HEIGHT*0.04), text="Pieslēgties", manager=self.manager)
+                relative_rect=row_rect(ROW_ACTION), text="Pieslēgties", manager=self.manager)
             self.widgets.append(self.login_button)
             self.signup_link = pg_gui.elements.UIButton(
-                relative_rect=pg.Rect(SCREEN_WIDTH*0.4, SCREEN_HEIGHT*0.45, SCREEN_WIDTH*0.2, SCREEN_HEIGHT*0.04), text="Reģistrēties", manager=self.manager, object_id="link_button")
+                relative_rect=row_rect(ROW_LINK), text="Reģistrēties", manager=self.manager, object_id="link_button")
             self.widgets.append(self.signup_link)
         elif state == "signup":
-            self.title = pg_gui.elements.UILabel(relative_rect=pg.Rect(SCREEN_WIDTH*0.4, SCREEN_HEIGHT*0.25, SCREEN_WIDTH*0.2, SCREEN_HEIGHT*0.04), text="Reģistrēties", manager=self.manager, object_id="title_label")
+            self.title = pg_gui.elements.UILabel(relative_rect=row_rect(ROW_TITLE), text="Reģistrēties", manager=self.manager, object_id="title_label")
             self.signup_button = pg_gui.elements.UIButton(
-                relative_rect=pg.Rect(SCREEN_WIDTH*0.4, SCREEN_HEIGHT*0.4, SCREEN_WIDTH*0.2, SCREEN_HEIGHT*0.04), text="Reģistrēties", manager=self.manager)
+                relative_rect=row_rect(ROW_ACTION), text="Reģistrēties", manager=self.manager)
             self.widgets.append(self.signup_button)
             self.login_link = pg_gui.elements.UIButton(
-                relative_rect=pg.Rect(SCREEN_WIDTH*0.4, SCREEN_HEIGHT*0.45, SCREEN_WIDTH*0.2, SCREEN_HEIGHT*0.04), text="Pieslēgties", manager=self.manager, object_id="link_button")
+                relative_rect=row_rect(ROW_LINK), text="Pieslēgties", manager=self.manager, object_id="link_button")
             self.widgets.append(self.login_link)           
         self.widgets.append(self.title)
         self.username = pg_gui.elements.UITextEntryLine(
-            relative_rect=pg.Rect(SCREEN_WIDTH*0.4, SCREEN_HEIGHT*0.3, SCREEN_WIDTH*0.2, SCREEN_HEIGHT*0.04), manager=self.manager)
+            relative_rect=row_rect(ROW_USERNAME), manager=self.manager)
         self.widgets.append(self.username)
         self.password = pg_gui.elements.UITextEntryLine(
-            relative_rect=pg.Rect(SCREEN_WIDTH*0.4, SCREEN_HEIGHT*0.35, SCREEN_WIDTH*0.2, SCREEN_HEIGHT*0.04), manager=self.manager)
+            relative_rect=row_rect(ROW_PASSWORD), manager=self.manager)
         self.password.set_text_hidden(True)
         self.widgets.append(self.password)
         self.error_label = pg_gui.elements.UILabel(
-            relative_rect=pg.Rect(SCREEN_WIDTH*0.4, SCREEN_HEIGHT*0.50, SCREEN_WIDTH*0.2, SCREEN_HEIGHT*0.05), text="", manager=self.manager)
+            relative_rect=row_rect(ROW_ERROR, ERROR_H), text="", manager=self.manager)
         self.widgets.append(self.error_label)
             
     def hide(self):
@@ -56,17 +65,19 @@ class LoginScreen:
         self.widgets.clear()
 
     def handle_event(self, event):
-        if event.type == pg_gui.UI_BUTTON_PRESSED and event.ui_element == self.login_button:
+        if event.type != pg_gui.UI_BUTTON_PRESSED:
+            return
+        if event.ui_element == self.login_button:
             self.network.send(MESSAGE_TYPE.LOGIN,
                               username=self.username.get_text(),
                               password=self.password.get_text())
-        elif event.type == pg_gui.UI_BUTTON_PRESSED and event.ui_element == self.signup_button:
+        elif event.ui_element == self.signup_button:
             self.network.send(MESSAGE_TYPE.SIGNUP,
                               username=self.username.get_text(),
                               password=self.password.get_text())
-        elif event.type == pg_gui.UI_BUTTON_PRESSED and event.ui_element == self.signup_link:
+        elif event.ui_element == self.signup_link:
             self.show("signup")
-        elif event.type == pg_gui.UI_BUTTON_PRESSED and event.ui_element == self.login_link:
+        elif event.ui_element == self.login_link:
             self.show("login")
 
     def handle_message(self, msg):
