@@ -11,11 +11,12 @@ COLORS = {
     "light red": (255, 102, 102),
     "light green": (144, 238, 144),
     "light yellow": (255, 255, 144),
-    "cyan": (15, 217, 166)
+    "cyan": (15, 217, 166),
+    "grey": (208, 217, 213),
 }
 
-SCREEN_WIDTH = 1080
-SCREEN_HEIGHT = 720
+SCREEN_WIDTH = 1920
+SCREEN_HEIGHT = 1080
 GAMES_PER_PAGE = 5
 
 class MESSAGE_TYPE(str, Enum):

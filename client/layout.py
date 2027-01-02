@@ -73,3 +73,10 @@ POPUP_MARGIN_X = 0.05
 POPUP_MARGIN_Y = 1 / 12
 POPUP_ROW_H = 0.2
 POPUP_BUTTON_W = 0.3
+
+# gājienu validācijas teksta panelis
+PANEL_W = SCREEN_WIDTH - PANEL_X - GAP
+MSG_BOX = pg.Rect(PANEL_X, BOARD_Y + BOARD_SIZE // 4, PANEL_W, 2 * U)
+POINTS_BOX = pg.Rect(PANEL_X, MSG_BOX.bottom + RACK_GAP, PANEL_W, U)
+FONT_MSG = U * 12 // 25
+MSG_PAD = U // 4

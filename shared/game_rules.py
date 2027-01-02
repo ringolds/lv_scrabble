@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from shared.constants import MESSAGE_TYPE, LETTERS, BONUS_GRID
 
-with open("shared/lv.txt", encoding="utf-8") as f:
+with open("shared/latvian_words.txt", encoding="utf-8") as f:
     WORDS = {line.strip().upper() for line in f if line.strip()}
 
 @dataclass(frozen=True)

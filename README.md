@@ -31,3 +31,5 @@ Projekta aptuvenais plāns failu ziņā
       - `rack.py`: kauliņu turētāja vizuālais
       - `tile.py`: burtu kauliņa vizuālais
   - `requirements.txt`: pygame, websockets, bcrypt
+
+vārdu saraksts ņemts no https://github.com/hisbaan/wordlists/blob/main/lv
